@@ -2,10 +2,17 @@
 
 A CT-only detector for **kolleseis** (the glued overlaps where papyrus sheets were pasted into a roll) on PHerc. Paris 4. It starts from the 7 joins the Vesuvius Challenge team marked on the Grand Prize banner, then trains outward along the spiral on its own pseudo-labels. Every step was checked with a test written down before it ran. Failed tests are listed below too.
 
-**Status, 4 Dec 2026**
-- **Works:** from arc 4.45 m (measured from the outer end) to the inner end of the GP section at 11.56 m, about 7 m of sheet.
-- **Not shown:** the outer 4.45 m failed in every try (O3, O6, O7). Regular join spacing was never shown beyond the GP section.
+**Status, 4 Dec 2026 (corrected the same day)**
+- **Shown:** a detector trained only on pseudo-labels from arc 4.45–10.25 m finds the joins on held-out GP flats (O2, O4, O5 below).
+- **Not shown:** that the pseudo-labels outside GP are joins. They are partly angle-locked (see "Angle problem"). An earlier version of this page said the detector "works" from 4.45 m to 11.56 m; that was too strong.
+- **Not shown:** the outer 4.45 m failed in every try (O3, O6, O7, O8). Regular join spacing was never shown beyond the GP section.
 - **Not done:** no new joins have been checked by a human.
+
+## Angle problem (found 4 Dec)
+- Outside GP, the column score of every model repeats once per turn of the roll. This includes a model trained on random labels. The best autocorrelation lag is 135, 120, 95 and 75 mm where one turn is 141, 120, 100 and 76 mm. Joins should repeat at the sheet width (about 15–17 cm) instead.
+- The ring labels cluster in angle: ring 3 Rayleigh p = .005, with 6 of 10 labels at 70–85°.
+- Likely causes are radial cracks or folds through many windings, or appearance that changes with angle.
+- Subtracting the score at the same angle on the two turns either side removes the per-turn repeat. A re-run of the whole chain with that correction (O10) is running.
 
 ## Main results (all leak-free: the tested GP flat is never seen, directly or through its labels)
 
@@ -24,6 +31,7 @@ Held-out errors in O5 (mm): 0929 −21.0, 1005 −3.0, 1007 −7.7, 1210 −3.8,
   - O3, ring 5 (2.95–4.45 m) .527, ring 6 .655, ring 7 .743.
   - O6 round-2 self-training: ring 5 .39, ring 6 .716.
   - O7, ring 5 from the two nearest rings only: .696 (bar .70). Closest try, still a fail.
+  - O8, 750 mm steps from consensus labels: .538 (2.95–4.45 m), .753 (1.45–2.95 m), .687 (0–1.45 m).
 - **Earlier hand-made features:**
   - Thickness: [kollesis-0139](https://github.com/TAUIL-Abd-Elilah/kollesis-0139), AUC .538.
   - Glue-band and fibre-continuity scores on the GP section: 2–5 of 7 joins found, all below their bars.
@@ -56,6 +64,7 @@ Held-out errors in O5 (mm): 0929 −21.0, 1005 −3.0, 1007 −7.7, 1210 −3.8,
   - Data source: `s3://vesuvius-challenge-open-data/PHercParis4`.
   - Umbilicus: `representations/umbilicus/20260411134726-umbilicus-20260524235033.json`, scale 0.25.
 - `code/joinmap.py`: candidate join map along the arc, from any score folder.
+- `code/acf.py`: the angle check (score autocorrelation vs one turn of the roll).
 - `labels/R1–R7.json`: ring pseudo-labels (arc mm).
 - `results/o4/`: per-fold chain labels and AUC logs, including the O5 `LOC` lines.
 - `results/map/`: the join-score profile for arc 4.45–11.56 m (`map_s_r4.png`, `.json`).
