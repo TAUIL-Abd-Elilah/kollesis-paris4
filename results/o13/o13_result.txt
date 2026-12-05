@@ -1,0 +1,8 @@
+20230929220926 arc 10353.0 peak err -8.0 AUC 0.956 join level 6.77 mid peaks above level 66 per m 11.38
+20231005123336 arc 10514.8 peak err -19.8 AUC 0.75 join level -3.67 mid peaks above level 136 per m 23.45
+20231007101619 arc 10672.2 peak err -12.2 AUC 0.982 join level 12.61 mid peaks above level 0 per m 0.0
+20231210121321 arc 10836.3 peak err -6.3 AUC 0.994 join level 8.88 mid peaks above level 24 per m 4.14
+20231012184424 arc 11004.5 peak err -4.5 AUC 0.994 join level 10.56 mid peaks above level 1 per m 0.17
+20231022170901 arc 11173.4 NO SCORED BINS within 8 mm (segment edge); peak in +-80 mm at err 11.6 -> counted as miss, AUC n/a
+20230702185753 arc 11352.0 peak err -12.0 AUC 0.956 join level 7.07 mid peaks above level 20 per m 3.45
+GATE A: hits 5 of 7 AUC mean (evaluable folds) 0.939 PASS
