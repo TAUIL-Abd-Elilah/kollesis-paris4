@@ -1,90 +1,117 @@
 # kollesis-paris4
 
-A CT-only detector for **kolleseis** (the glued overlaps where papyrus sheets were pasted into a roll) on PHerc. Paris 4. It starts from the 7 joins the Vesuvius Challenge team marked on the Grand Prize banner, then trains outward along the spiral on its own pseudo-labels. Every step was checked with a test written down before it ran. Failed tests are listed below too.
+A CT-only detector for **kolleseis** (the glued overlaps where papyrus sheets were pasted into a roll) on PHerc. Paris 4, and a record of what did and did not work when we tried to grow it beyond the 7 joins the Vesuvius Challenge team marked on the Grand Prize banner. Every test had its pass bar written down before it ran. Failed tests are listed too.
 
-**Status, 4 Dec 2026 (corrected the same day)**
-- **Shown:** a detector trained only on pseudo-labels from arc 4.45–10.25 m finds the joins on held-out GP flats (O2, O4, O5 below).
-- **Not shown:** that the pseudo-labels outside GP are joins. They are partly angle-locked (see "Angle problem"). An earlier version of this page said the detector "works" from 4.45 m to 11.56 m; that was too strong.
-- **Not shown:** the outer 4.45 m failed in every try (O3, O6, O7, O8). Regular join spacing was never shown beyond the GP section.
-- **Not done:** no new joins have been checked by a human.
+**Status, 5 Dec 2026 (replaces the 4 Dec status)**
+- **Shown:** trained on 6 of the 7 marked GP joins, a small CNN finds the 7th, for each of the 7 choices of held-out join (leave-one-out). Held-out AUC mean .917, and the top-scoring column lies within 16 mm of the banner arrow on 7 of 7 flats (chance about 4e-5). Judged against the raw banner arrows (no corrections). See "Main result".
+- **Shown:** placed in 3D on the public spiral meshes, the 7 GP joins are 157–179 mm apart along the sheet (about 165 mm). The 3D tools here export any join as a full-height line in the VC3D `same_windings.json` format.
+- **Not shown:** any join outside the GP section. Self-training outward along the spiral picks up **tears and radial cracks**, not joins (see "What went wrong"). The outer part of the scroll stays unsolved after 8 tries (O3, O6–O12).
+- **Withdrawn:** the 4 Dec claims O2 and O4 (chain labels from ring 1–4 give held-out AUC .802 / .876). They depended on our own corrections to the arrow positions (worth about +.10 AUC) and on labels locked to one angle of the roll. With raw arrows and the per-turn structure removed, the same chain gives .48–.67 (O10, fail).
+- **Not done:** no new join has been checked by a human.
 
-## Angle problem (found 4 Dec)
-- Outside GP, the column score of every model repeats once per turn of the roll. This includes a model trained on random labels. The best autocorrelation lag is 135, 120, 95 and 75 mm where one turn is 141, 120, 100 and 76 mm. Joins should repeat at the sheet width (about 15–17 cm) instead.
-- The ring labels cluster in angle: ring 3 Rayleigh p = .005, with 6 of 10 labels at 70–85°.
-- Likely causes are radial cracks or folds through many windings, or appearance that changes with angle.
-- Subtracting the score at the same angle on the two turns either side removes the per-turn repeat. A re-run of the whole chain with that correction (O10) is running.
+## Main result (leak-free leave-one-out on the GP section, raw arrows)
+Model `b_k` (O12 baseline): trained on the GP flats except flat k, plus the 6 other joins mapped onto the spiral segments in 3D. Patches within 25 mm of flat k's join on the spiral are left out of training.
 
-## Main results (all leak-free: the tested GP flat is never seen, directly or through its labels)
+| Held-out flat | 0929 | 1005 | 1007 | 1210 | 1012 | 1022 | 0702 |
+|---|---|---|---|---|---|---|---|
+| AUC (join ±8 mm vs > 25 mm) | .956 | .668 | 1.0 | 1.0 | 1.0 | .792 | 1.0 |
+| Peak column − arrow (mm) | −15.1 | −12.3 | −8.8 | +1.2 | −2.0 | +14.9 | −12.5 |
 
-| Test | What it measures | Result | Bar (fixed in advance) | Verdict |
+- 7 of 7 peaks lie within 16 mm of the arrow. The chance of that per flat is min(1, 32 mm / flat width): .21, .17, .14, .52, .22, .13, .59. All 7 together: about 4e-5.
+- **Limits:**
+  - This is a descriptive test, not a gate registered in advance.
+  - Only 7 joins exist, all in one 1.3 m section of one scroll.
+  - The banner arrows are placed by eye on a low-resolution image, to about ±5–10 mm.
+
+## What went wrong outside GP (found 4–5 Dec)
+1. **Per-turn repeat.** Outside GP the column score of every model repeats once per turn of the roll, including a model trained on random labels. The best autocorrelation lag is 135, 120, 95 and 75 mm, where one turn is 141, 120, 100 and 76 mm.
+2. **Labels sit on tears.** Pseudo-labels picked from top scores cluster in angle (Rayleigh p down to 1e-16). The montages show why:
+   - `results/o9_mont.jpg`: row 1 shows the 7 GP joins; rows 2–3 show outer labels.
+   - The outer labels sit on the same full-height tear edge, seen again on each turn, and on edges of missing sheet.
+   - Labels there have 17–23 % missing pixels within ±15 mm. The GP joins have 3–9 %.
+3. **The test cannot tell joins from tears.**
+   - Labels on tears pass the leak-free GP test: O9 .822, O11 .866.
+   - Labels with the per-turn structure removed fail it: O10 .48–.67.
+   - So that test measures "straight vertical edge". A join is one, and so is a tear.
+4. **Spacing tells them apart.** In the outer turns (one turn ≈ 145–150 mm), joins about 165 mm apart should drift by about 36° per turn. The tear labels step one turn (≈ 149 mm) and drift about 3.5° per turn.
+5. **Training against tears did not fix it.** Adding the tear positions as negatives (O12 `t_k`) kept the GP result (.860). But the new outer labels moved to another set of angles (p = .002), so it failed its own rule.
+
+## All outer tests (reported as run)
+
+| Test | What changed | Held-out GP AUC (bar .766) | Labels angle-locked? | Verdict |
 |---|---|---|---|---|
-| O2 | LOSO chain, ring 1 labels → held-out GP flat AUC | mean .802 | ≥ .70 and above all 23 random-label models (max .766) | PASS (p = 1/24) |
-| O4 | Same chain out to ring 3 (5.95–7.45 m) | mean .876 | same | PASS |
-| O4 | Same chain out to ring 4 (4.45–5.95 m) | mean .781 | same | PASS (marginal) |
-| O5 | Model trained only on rings 1–4 labels (no GP) → join position on the held-out flat | 5/7 within 16 mm (all 5 within 8 mm); AUC mean .933 | ≥ 4/7 and binomial p < .05 | PASS (p = .014) |
+| O3 | chain rings 5–7 | .527 / .655 / .743 | – | fail |
+| O6 | round-2 self-training | .39 / .716 | – | fail |
+| O7 | ring 5 from the two nearest rings | .696 | – | fail |
+| O8 | 750 mm steps, consensus labels | .538 / .753 / .687 | – | fail |
+| O9 | leak-free outer chain, all peaks | .822 | yes, p 9e-17 (tears) | passes the AUC bar, labels are tears |
+| O10 | per-turn structure removed, raw arrows, all 7 rings | .526 / .502 / .669 / .635 / .526 / .552 / .477 | mostly no | fail |
+| O11 | O9 minus peaks near missing sheet | .866 | yes, p 8e-10 (beside the same tears) | passes the AUC bar, labels are tears |
+| O12 | GP joins + tear negatives | .860 | yes, p .002 | fail (registered rule) |
 
-Held-out errors in O5 (mm): 0929 −21.0, 1005 −3.0, 1007 −7.7, 1210 −3.8, 1012 −7.1, 1022 +102.0, 0702 +0.6. On flat 1022, every model peaks about 10 cm from the mark. That could be a second glue line or a wrong reference. It is not claimed either way.
-
-## Tests that failed (reported as run, not re-tuned)
-- **Periodicity (K2-P4, O1):** no excess of peak pairs at the sheet width (~16–17 cm) outside GP. p = .66 and .61. A power check run afterwards shows this test is weak. It passes only 5 % of the time when half the peaks are real joins.
-- **Outer rings:**
-  - O3, ring 5 (2.95–4.45 m) .527, ring 6 .655, ring 7 .743.
-  - O6 round-2 self-training: ring 5 .39, ring 6 .716.
-  - O7, ring 5 from the two nearest rings only: .696 (bar .70). Closest try, still a fail.
-  - O8, 750 mm steps from consensus labels: .538 (2.95–4.45 m), .753 (1.45–2.95 m), .687 (0–1.45 m).
-- **Earlier hand-made features:**
-  - Thickness: [kollesis-0139](https://github.com/TAUIL-Abd-Elilah/kollesis-0139), AUC .538.
-  - Glue-band and fibre-continuity scores on the GP section: 2–5 of 7 joins found, all below their bars.
-
-## Controls
-- **Random labels:** 23 models trained on random positions in the same rings. Their mean GP AUCs run from .254 to .766.
-- **Intactness:** labels picked by surface intactness give AUC .19, and raw column intactness gives .473. So the detector is not just finding intact sheet.
-- **Brightness:** every patch is normalised (mean and sd removed), so absolute brightness is not used.
+- **D1** split O10's two changes on ring 5.95–7.45 m:
+  - old labels with raw arrows: .773;
+  - per-turn structure removed, with corrected arrows: .720.
+- **Earlier failures:**
+  - Periodicity tests (K2-P4, O1): p = .66 and .61. They have low power.
+  - Thickness in [kollesis-0139](https://github.com/TAUIL-Abd-Elilah/kollesis-0139): AUC .538.
+  - Glue-band and fibre-continuity scores: 2–5 of 7 joins, all below their bars.
+  - Mesh geometry: the gap to the neighbouring windings does not widen at the joins, AUC .47–.56.
 
 ## Method
-1. **Input:** for each surface, 9 depth slabs from the public 2.4 µm surface volumes, averaged to 76.8 µm/px.
-2. **Patches:** 30 × 10 mm (392 × 130 px). Only patches with at least 98 % valid pixels are used.
+1. **Input:** 9 depth slabs from the public 2.4 µm surface volumes, averaged to 76.8 µm/px.
+2. **Patches:** 30 × 10 mm (392 × 130 px). Only patches with at least 98 % valid pixels are used. Every patch is normalised (mean and sd removed).
 3. **Model:** a small CNN (4 strided blocks, 24–48 channels). 5 seeds, 600 steps each.
-4. **Labels:** positives are patches whose centre is within 8 mm of a join. Negatives are more than 25 mm from any join.
-5. **Arc frame:** the 28 spiral segments (`20260701*-wAAA-BBB`) are laid end to end. Arc length comes from their normalized meshes, angle from the public umbilicus. Arc 0 is the outer end; the GP section is arc 10251–11561 mm.
-6. **Pseudo-labels per ring (1.3–1.5 m of arc):**
-   - Score each column (median over rows).
-   - Keep peaks at least 30 mm apart.
-   - Keep only peaks where the top half and the bottom half both score in the ring's top quarter.
-   - Take round(length/150) peaks.
-
-## Ground truth and its limits
-- **Joins:** the 7 red arrows on the team's GP banner image ("GP-banner-kollesis-textures-lowres", posted on the Vesuvius Discord, 29 Aug 2024). Each arrow is placed on its flattened GP segment as a fraction of the segment width (`A` in `code/kollesis.py`).
-- **Refinement:** each arrow is moved by an offset of −17 to +15 mm. The offsets come from our earlier glue-band score, which used the public ink models (G4 in the notes).
-- **Small sample:** only 7 joins. Nothing outside GP has a human label.
+4. **Labels:** positives within 8 mm of a join; negatives beyond 25 mm.
+5. **Arc frame:**
+   - The 28 spiral segments (`20260701*-wAAA-BBB`) are laid end to end. Arc 0 is the outer end; GP is arc 10251–11561 mm.
+   - Angle comes from the public umbilicus.
+   - The 3D check (`radial.py`) agrees with this frame: the neighbouring winding lies at ±1 turn, within ±2 mm for 90 % of points.
+6. **3D placement of the GP joins (`gp3d.py`):**
+   - banner arrow → column on the GP flat's 2.4 µm mesh;
+   - → nearest node on the spiral meshes;
+   - → arc. Results are in `results/3d/gp_arc.json`.
 
 ## Files
-- `code/kollesis.py`: the label / placebo / train / score / gpauc / test modes. Set the `KOL_DATA` environment variable to the data folder.
-- `code/prep_spiral.py`, `code/prep_gp_flats.py`, `code/prep_arc.py`: download and prepare the data with range reads only.
+- `code/kollesis.py`: label / placebo / train / score / gpauc modes. Set `KOL_DATA` to the data folder. Options:
+  - `RAW=1`: banner arrows without offsets.
+  - `EXCL=<seg>`: drop one GP flat.
+  - `NOGP=1`: no GP data.
+  - `ANGLE=1 NB=-3,-2,-1,1,2,3`: subtract the same-angle score on nearby turns.
+  - `RELAX=1`: no top/bottom-half filter.
+  - `VOID=0.10 VW=15`: drop peaks near missing sheet.
+  - `NEGL=<labels.json,...>`: positions used as hard negatives.
+  - `IGN=<arc,...>`: ignore ±25 mm around these arcs.
+- `code/acf.py`: score autocorrelation vs one turn.
+- `code/radial.py`: 3D radial neighbours (the windings directly outside and inside each point).
+- `code/gp3d.py`: GP arrows → 3D → spiral arc.
+- `code/export3d.py`: joins → `same_windings.json`.
+- `code/prep_meshes.py`: downloads the meshes the 3D tools need.
+- `code/prep_spiral.py`, `prep_gp_flats.py`, `prep_arc.py`: download and prepare the CT data with range reads.
   - Data source: `s3://vesuvius-challenge-open-data/PHercParis4`.
-  - Umbilicus: `representations/umbilicus/20260411134726-umbilicus-20260524235033.json`, scale 0.25.
-- `code/joinmap.py`: candidate join map along the arc, from any score folder.
-- `code/acf.py`: the angle check (score autocorrelation vs one turn of the roll).
-- `labels/R1–R7.json`: ring pseudo-labels (arc mm).
-- `results/o4/`: per-fold chain labels and AUC logs, including the O5 `LOC` lines.
-- `results/map/`: the join-score profile for arc 4.45–11.56 m (`map_s_r4.png`, `.json`).
-  - It comes from the model trained on GP plus rings 1–4, so inside GP it is not a test.
+  - Umbilicus: `representations/umbilicus/20260411134726-umbilicus-20260524235033.json`.
+- `results/3d/gp_joins_3d.json`: the 7 known GP joins as full-height 3D lines (L2 voxels), in the VC3D point-collection format.
+- `results/o4`, `o9`–`o12`, `d1`: per-fold labels and AUC logs (`LOC` lines give the peak position on each held-out flat). `results/o9_mont.jpg`, `results/o11_mont.jpg`: label montages.
+- `labels/R1–R7.json`: the old ring pseudo-labels (angle-locked; kept for the record).
 
 ## Run
 ```
 set KOL_DATA=data
-python code/prep_spiral.py                                      # 28 spiral segments -> data/k2 (~3 GB)
-python code/prep_arc.py umbilicus.json                          # arc frame -> data/k2m
+python code/prep_spiral.py
+python code/prep_arc.py umbilicus.json
 python code/prep_gp_flats.py https://vesuvius-challenge-open-data.s3.amazonaws.com/PHercParis4/segments/SEG/surface-volumes/2.4um-0.22m-78keV-volume-20260411134726.zarr 4 20230929220926 20231005123336 20231007101619 20231210121321 20231012184424 20231022170901 20230702185753
-python code/kollesis.py train m labels/R1.json,labels/R2.json   # GP flats + ring labels; NOGP=1 drops GP, EXCL=<seg> drops one flat
-python code/kollesis.py score m s_m
-python code/kollesis.py gpauc m
-python code/joinmap.py s_m 4450 11561 map.json
+python code/prep_meshes.py
+python code/gp3d.py                                  # -> data/gp_arc.json
+rem leave-one-out on the GP section (one fold shown; GPS_k.json = the 6 other joins' arcs, see results/o12)
+set RAW=1& set EXCL=20230929220926& set IGN=10353.0
+python code/kollesis.py train b results/o12/GPS_20230929220926.json
+python code/kollesis.py gpauc b
+python code/export3d.py results/3d/gp_joins_arc.json joins_3d.json
 ```
-Needs torch and a GPU for training. One train + GP check takes about 4 min on an RTX 3090.
+Needs torch and a GPU for training. One train + GP check takes about 4 min on an RTX 3090. The 3D tools run on CPU (radial.py needs about 6 GB RAM).
 
 ## Credits
-- **Vesuvius Challenge team:** the scan, the segments, the umbilicus, the GP banner join marks, and the kollesis idea in the winding-annotation docs.
+- **Vesuvius Challenge team:** the scan, the segments and meshes, the umbilicus, the GP banner join marks, and the kollesis idea in the winding-annotation docs.
 - **Diego-dcv** (vesuvius-topological-grid): sheet-width estimates for Paris 4.
 - **villa** `fiber_uv_kollesis.py` and **VC3D** FiberMapKollesis: related seam tools.
 

@@ -39,8 +39,31 @@ def prep(a):
     v=a[4]>8;m=a[:,v].mean(1)[:,None,None];sd=a[:,v].std(1)[:,None,None];return np.where(a>0,(a-m)/sd,-9).astype(np.float32),v
 md=sys.argv[1]
 if md=='labels':
-    sd,lo,hi,out=sys.argv[2],float(sys.argv[3]),float(sys.argv[4]),sys.argv[5];a,V,U,DN=prof(sd);r=(a>=lo)&(a<hi)
-    keep=r&(U>=np.nanpercentile(U[r],75))&(DN>=np.nanpercentile(DN[r],75));n=int(round((hi-lo)/150));pk=nms(a,V,n,keep)
+    sd,lo,hi,out=sys.argv[2],float(sys.argv[3]),float(sys.argv[4]),sys.argv[5];a,V,U,DN=prof(sd)
+    if os.environ.get('ANGLE'):
+        # subtract the same-angle score on turns +-1,+-2 (radial cracks/folds repeat per turn; joins drift). 5 mm binned profiles.
+        o_=np.argsort(TH);b_=np.arange(np.floor(a.min()),a.max()+5,5)
+        def bp(x):
+            i=np.digitize(a,b_)-1;c=np.bincount(i,None,len(b_));q=np.bincount(i,x,len(b_))/np.maximum(c,1);q[c==0]=np.nan;return q
+        th=np.interp(a,S_,TH)
+        def res(x):
+            q=bp(x);nb=[]
+            for j in[int(x) for x in os.environ.get('NB','-2,-1,1,2').split(',')]:
+                aj=np.interp(th+2*np.pi*j,TH[o_],S_[o_],left=np.nan,right=np.nan);k=np.digitize(aj,b_)-1;ok=np.isfinite(aj)&(k>=0)&(k<len(b_))
+                v=np.full(len(a),np.nan);v[ok]=q[k[ok]];nb.append(v)
+            return x-np.nanmean(nb,0)
+        V,U,DN=res(V),res(U),res(DN);g_=np.isfinite(V)&np.isfinite(U)&np.isfinite(DN);a,V,U,DN=a[g_],V[g_],U[g_],DN[g_]
+    r=(a>=lo)&(a<hi)
+    if os.environ.get('VOID'):
+        # drop candidates on tear/void edges: invalid fraction within +-10 mm (rows with any valid pixel) > VOID
+        AA,VF=[],[];w=int(round(float(os.environ.get('VW','15'))/px))
+        for s in SEG:
+            v=np.load(f'{O}{s}.npy',mmap_mode='r')[4]>0;cs=np.concatenate([np.zeros((v.shape[0],1)),np.cumsum(v,1)],1);xs=np.arange(v.shape[1])
+            l_=np.clip(xs-w,0,v.shape[1]);h_=np.clip(xs+w,0,v.shape[1]);cnt=cs[:,h_]-cs[:,l_];has=cnt>0
+            f=1-(cnt*has).sum(0)/np.maximum((has*(h_-l_)[None]).sum(0),1);AA.append(arcx(s,xs));VF.append(f)
+        AA,VF=np.concatenate(AA),np.concatenate(VF);o2=np.argsort(AA);vfa=np.interp(a,AA[o2],VF[o2]);r=r&(vfa<=float(os.environ['VOID']))
+        print('void filter kept',int(r.sum()),'of',int(((a>=lo)&(a<hi)).sum()))
+    keep=r if os.environ.get('RELAX') else r&(U>=np.nanpercentile(U[r],75))&(DN>=np.nanpercentile(DN[r],75));n=int(round((hi-lo)/150));pk=nms(a,V,n,keep)
     json.dump(dict(lo=lo,hi=hi,labels=pk.tolist()),open(out,'w'));print('labels',n,pk.round(0).tolist())
 elif md=='placebo':
     k,src,out=int(sys.argv[2]),sys.argv[3],sys.argv[4];L=json.load(open(src));rng=np.random.default_rng(k);n=len(L['labels'])
@@ -50,8 +73,12 @@ elif md=='placebo':
     json.dump(dict(lo=L['lo'],hi=L['hi'],labels=p.tolist()),open(out,'w'));print('placebo',p.round(0).tolist())
 elif md=='train':
     pre=sys.argv[2];RS=[json.load(open(f)) for f in sys.argv[3].split(',')]
-    A=dict([('20230929220926',.583),('20231005123336',.485),('20231007101619',.369),('20231210121321',.207),('20231012184424',.676),('20231022170901',.525),('20230702185753',.59)]);OFF=dict(zip(A,[7.9,-17.3,-3.1,5.0,5.1,14.7,-1.1]))
+    A=dict([('20230929220926',.583),('20231005123336',.485),('20231007101619',.369),('20231210121321',.207),('20231012184424',.676),('20231022170901',.525),('20230702185753',.59)]);OFF=dict(zip(A,[0]*7 if os.environ.get('RAW') else [7.9,-17.3,-3.1,5.0,5.1,14.7,-1.1]))
     SRC={}  # name -> (tensor, cand yx, d)
+    NEGA=None
+    if os.environ.get('NEGL'):
+        NEGA=np.array(sum([json.load(open(f))['labels'] for f in os.environ['NEGL'].split(',')],[]),float)
+        for f in os.environ['NEGL'].split(','):RS.append(dict(lo=json.load(open(f))['lo'],hi=json.load(open(f))['hi'],labels=[]))
     for s,f in ({} if os.environ.get('NOGP') else {q:w for q,w in A.items() if q!=os.environ.get('EXCL')}).items():
         a=np.load(f'{K}gp/flat/{s}_L4.npz')['sl'].astype(np.float32);W0=a.shape[2];H,W=a.shape[1]//2*2,W0//2*2;a=a[:,:H,:W].reshape(9,H//2,2,W//2,2).mean((2,4));a,v=prep(a);j=f*W0*.0384+OFF[s]
         o=[(y,x) for y in range(0,v.shape[0]-PH,16) for x in range(PW//2,v.shape[1]-PW//2,16) if v[y:y+PH:8,x-PW//2:x+PW//2:8].mean()>=.98];o=np.array(o);SRC['gp'+s]=(torch.as_tensor(a,device=dev),o,abs(o[:,1]*px-j))
@@ -65,15 +92,21 @@ elif md=='train':
                 A_=arcx(s,xx+x0)
                 if any((A_>=R['lo'])&(A_<R['hi']) for R in RS) and v[y:y+PH:8,xx-PW//2:xx+PW//2:8].mean()>=.98:o.append((y,xx))
         if not o:continue
-        o=np.array(o);d=abs(arcx(s,o[:,1]+x0)[:,None]-lab[None]).min(1);SRC[s]=(torch.as_tensor(a,device=dev),o,d);del a
-    print('sources',{q:(int((SRC[q][2]<8).sum()),int((SRC[q][2]>25).sum())) for q in SRC},flush=True)
+        o=np.array(o);ao=arcx(s,o[:,1]+x0);d=abs(ao[:,None]-lab[None]).min(1)
+        if os.environ.get('IGN'):
+            ig=np.array([float(v) for v in os.environ['IGN'].split(',')]);keep_=abs(ao[:,None]-ig[None]).min(1)>25;o,ao,d=o[keep_],ao[keep_],d[keep_]
+        if NEGA is not None:
+            dn=abs(ao[:,None]-NEGA[None]).min(1) if len(NEGA) else np.full(len(ao),1e9);d=np.where(dn<8,-1.0,d)  # -1 = hard negative (tear)
+        SRC[s]=(torch.as_tensor(a,device=dev),o,d);del a
+    print('sources',{q:(int(((SRC[q][2]>=0)&(SRC[q][2]<8)).sum()),int((SRC[q][2]>25).sum()),int((SRC[q][2]<0).sum())) for q in SRC},flush=True)
     rng=np.random.default_rng(0)
     for seed in range(5):
         torch.manual_seed(seed);n=net().to(dev);N=600;op=torch.optim.AdamW(n.parameters(),1e-3,weight_decay=.05);sc=torch.optim.lr_scheduler.OneCycleLR(op,1e-3,total_steps=N)
         for st in range(N):
             xs,ys=[],[]
             for q,(t,c,d) in SRC.items():
-                P=np.flatnonzero(d<8);Q=np.flatnonzero(d>25)
+                P=np.flatnonzero((d>=0)&(d<8));Q=np.flatnonzero(d>25);Nh=np.flatnonzero(d<0)
+                if len(Nh):xs.append(norm(torch.stack([t[:,y:y+PH,x-PW//2:x+PW//2] for y,x in c[rng.choice(Nh,3)]])));ys+=[0,0,0]
                 if len(P)==0 or len(Q)==0:continue
                 i=np.r_[rng.choice(P,3),rng.choice(Q,3)];xs.append(norm(torch.stack([t[:,y:y+PH,x-PW//2:x+PW//2] for y,x in c[i]])));ys+=[1,1,1,0,0,0]
             x=torch.cat(xs);y=torch.tensor(ys,device=dev).float()
@@ -102,7 +135,7 @@ elif md=='score':
         np.savez(o,S=S,xs=np.array(list(xs)),ys=np.array(list(ys)));print(s,flush=True)
     print('SCORED')
 elif md=='gpauc':
-    A=dict([('20230929220926',.583),('20231005123336',.485),('20231007101619',.369),('20231210121321',.207),('20231012184424',.676),('20231022170901',.525),('20230702185753',.59)]);from sklearn.metrics import roc_auc_score;OFF=dict(zip(A,[7.9,-17.3,-3.1,5.0,5.1,14.7,-1.1]));pre=sys.argv[2];N=[]
+    A=dict([('20230929220926',.583),('20231005123336',.485),('20231007101619',.369),('20231210121321',.207),('20231012184424',.676),('20231022170901',.525),('20230702185753',.59)]);from sklearn.metrics import roc_auc_score;OFF=dict(zip(A,[0]*7 if os.environ.get('RAW') else [7.9,-17.3,-3.1,5.0,5.1,14.7,-1.1]));pre=sys.argv[2];N=[]
     for k in range(5):n=net().to(dev);n.load_state_dict(torch.load(f'{pre}_m{k}.pt',map_location=dev));n.eval();N.append(n)
     R=[]
     for s,f in A.items():
