@@ -1,0 +1,19 @@
+n 346 {'0139': (53, 120), '1451': (53, 120)}
+PRIMARY pooled L: AUC 0.488 p 0.64 n 106/240  -> FAIL
+  0139 L    AUC 0.399 p 0.98 n 53/120
+  0139 pct  AUC 0.389 p 0.99 n 53/120
+  0139 F0   AUC 0.534 p 0.24 n 53/120
+  0139 vf   AUC 0.640 p 0.0017 n 53/120
+  0139 L1   AUC 0.391 p 0.99 n 53/120
+  0139 L2   AUC 0.397 p 0.98 n 53/120
+  1451 L    AUC 0.582 p 0.043 n 53/120
+  1451 pct  AUC 0.582 p 0.043 n 53/120
+  1451 F0   AUC 0.498 p 0.52 n 53/120
+  1451 vf   AUC 0.433 p 0.92 n 53/120
+  1451 L1   AUC 0.567 p 0.081 n 53/120
+  1451 L2   AUC 0.582 p 0.044 n 53/120
+  pooled pct AUC 0.487 p 0.65
+  pooled F0 AUC 0.514 p 0.34
+  pooled vf AUC 0.543 p 0.1
+  kol vs break AUC 0.537 p 0.17
+  kol vs end AUC 0.439 p 0.94

@@ -2,6 +2,8 @@
 
 A CT-only detector for **kolleseis** (the glued overlaps where papyrus sheets were pasted into a roll) on PHerc. Paris 4, and a record of what did and did not work when we tried to grow it beyond the 7 joins the Vesuvius Challenge team marked on the Grand Prize banner. Every test had its pass bar written down before it ran. Failed tests are listed too.
 
+**Status, 6 Dec 2026 (evening):** the Paris 4 detector does **not** transfer to other scrolls. On 346 surfaces built around human-tagged fibre ends on PHerc 0139 and 1451, it scores tagged joins no higher than tagged breaks and plain ends (AUC .488). A model trained on one scroll's tags does not find the other scroll's (AUC .459 / .496). See "Cross-scroll negative results (X2, X3)".
+
 **Status, 6 Dec 2026:** unchanged below, plus a physical join cue and a cross-scroll check (see "6 Dec additions"). Joins outside the GP section are still not found.
 
 **Status, 5 Dec 2026 (replaces the 4 Dec status)**
@@ -94,6 +96,24 @@ Every test below had its pass bar written down before it ran. Scripts are in `co
 - Team `same_windings.json`: 154 lines, none marked as joins.
 - Public `eval_fibers` (645 traces): all tag lists empty.
 - 0332 and 1451 tagged joins: they do not lie on published segment meshes (different frame, or debug patches).
+
+## Cross-scroll negative results (X2, X3; 6 Dec evening)
+Both bars were written down before anything was scored; each test ran once. Scripts are in `code/extra/`; results in `results/x2x3/`.
+
+**Data.** Annotators tagged fibre ends on PHerc 0139 and 1451 as `kollesis_termination` (a join), `break`, or plain end. These tags sit on the fibre traces, not on any published segment surface, so we built our own surfaces:
+- Items: horizontal fibres that run at least 5 mm on both sides of the tag. 0139: 53 joins, 120 breaks/ends; 1451: 53 joins, 120 breaks/ends (346 surfaces, 0 failures).
+- Surface (`surf2.py`, `x2one.py`, `x2batch.py`): the middle row is the annotated fibre itself (±15 mm along it, following its own z). It is tracked ±2 mm up and down by snapping to the sheet ridge, then rendered as 9 depth slabs (±125 µm) at 76.8 µm/px, like the Paris 4 inputs. Air (centre slab < 70) is masked.
+- 0139 is crumpled: the full 10 mm height used on Paris 4 could not be tracked there (the tracker switches sheets), so the surfaces are ±2 mm.
+
+| Test | What | Result | Bar | Verdict |
+|---|---|---|---|---|
+| X2 | frozen Paris 4 model (all 7 GP joins, 5 seeds) on the tile centred on each tag | pooled AUC .488, p .64 (106 joins vs 240 breaks/ends) | AUC ≥ .70, p < .01 | fail |
+| X3 | train on one scroll's tags, test on the other (same net, 5 seeds) | 0139→1451 .459, 1451→0139 .496, combined p .75 | both ≥ .65, p < .01 | fail |
+
+- X2 per scroll: 0139 .399 (joins score *lower*), 1451 .582 (p .043, uncorrected). Joins vs breaks .537, vs plain ends .439. The face cue (F0) at the tag: .514.
+- **Confound:** the share of papyrus (non-air) pixels in the tile alone gives .640 on 0139 (p .002) and .61 / .60 in X3. So on 0139, joins sit where the sheet tracks better. The surfaces differ a little in geometry between classes, and no CT pattern beyond that was found.
+- **Reading:** with X1 (AUC .747, n = 4, not significant) the GP detector is specific to Paris 4. In ±2 mm surfaces, tagged joins on 0139 and 1451 show no shared CT signature that a small CNN can learn. This does not show a join is invisible in CT. The surfaces are short (4 mm tall), and the tags are annotators' opinions.
+- `results/x2x3/x2_items.csv` lists every item: scroll, kind, fibre trace file, tag position (L0 voxels), tag logit, tile valid fraction, F0.
 
 ## Method
 1. **Input:** 9 depth slabs from the public 2.4 µm surface volumes, averaged to 76.8 µm/px.
