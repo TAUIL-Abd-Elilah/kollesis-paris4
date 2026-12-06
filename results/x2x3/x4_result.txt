@@ -1,0 +1,14 @@
+items 346 NaN T dropped 0
+PRIMARY kol vs end pooled AUC 0.558 p 0.0629 n 106/120; per scroll {'0139': np.float64(0.605), '1451': np.float64(0.52)} -> FAIL
+  0139 kol vs end T   AUC 0.605 p 0.0257 n 53/60
+  0139 kol vs end raw AUC 0.572 p 0.0933 n 53/60
+  0139 kol vs break T   AUC 0.488 p 0.591 n 53/60
+  0139 kol vs break raw AUC 0.437 p 0.874 n 53/60
+  0139 break vs end T   AUC 0.614 p 0.0138 n 60/60
+  0139 break vs end raw AUC 0.625 p 0.00929 n 60/60
+  1451 kol vs end T   AUC 0.520 p 0.352 n 53/60
+  1451 kol vs end raw AUC 0.496 p 0.531 n 53/60
+  1451 kol vs break T   AUC 0.536 p 0.249 n 53/60
+  1451 kol vs break raw AUC 0.550 p 0.182 n 53/60
+  1451 break vs end T   AUC 0.483 p 0.629 n 60/60
+  1451 break vs end raw AUC 0.451 p 0.824 n 60/60
