@@ -1,0 +1,28 @@
+crops 663 NaN D 35
+PRIMARY pooled kol vs end AUC 0.550 p 0.0509 n 169/191; per scroll {'0139': np.float32(0.613), '1451': np.float32(0.493)} -> FAIL
+  0139 kol vs end D   AUC 0.613 p 0.00608 n 73/97
+  0139 kol vs end Tin AUC 0.584 p 0.0299 n 74/98
+  0139 kol vs break D   AUC 0.525 p 0.298 n 73/74
+  0139 kol vs break Tin AUC 0.596 p 0.0158 n 74/96
+  0139 kol vs mid D   AUC 0.653 p 0.00145 n 73/56
+  0139 kol vs mid Tin AUC 0.563 p 0.11 n 74/56
+  0139 break vs end D   AUC 0.575 p 0.0461 n 74/97
+  0139 break vs end Tin AUC 0.477 p 0.712 n 96/98
+  1451 kol vs end D   AUC 0.493 p 0.567 n 96/94
+  1451 kol vs end Tin AUC 0.451 p 0.879 n 96/95
+  1451 kol vs break D   AUC 0.446 p 0.892 n 96/83
+  1451 kol vs break Tin AUC 0.425 p 0.962 n 96/93
+  1451 kol vs mid D   AUC 0.634 p 0.00312 n 96/55
+  1451 kol vs mid Tin AUC 0.559 p 0.115 n 96/55
+  1451 break vs end D   AUC 0.549 p 0.132 n 83/94
+  1451 break vs end Tin AUC 0.531 p 0.229 n 93/95
+  pooled kol vs end D   AUC 0.550 p 0.0509 n 169/191
+  pooled kol vs end Tin AUC 0.514 p 0.328 n 170/193
+  pooled kol vs break D   AUC 0.477 p 0.759 n 169/157
+  pooled kol vs break Tin AUC 0.509 p 0.382 n 170/189
+  pooled kol vs mid D   AUC 0.638 p 4.83e-05 n 169/111
+  pooled kol vs mid Tin AUC 0.558 p 0.0491 n 170/111
+  pooled break vs end D   AUC 0.562 p 0.0238 n 157/191
+  pooled break vs end Tin AUC 0.503 p 0.459 n 189/193
+0139 median Tin/Tout um by class {'kol': (86.4, 72.0), 'end': (84.0, 76.8), 'break': (81.6, 67.2), 'mid': (81.6, 81.6)}
+1451 median Tin/Tout um by class {'kol': (81.6, 76.8), 'end': (86.4, 76.8), 'break': (91.2, 72.0), 'mid': (76.8, 76.8)}

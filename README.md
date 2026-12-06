@@ -2,6 +2,8 @@
 
 A CT-only detector for **kolleseis** (the glued overlaps where papyrus sheets were pasted into a roll) on PHerc. Paris 4, and a record of what did and did not work when we tried to grow it beyond the 7 joins the Vesuvius Challenge team marked on the Grand Prize banner. Every test had its pass bar written down before it ran. Failed tests are listed too.
 
+**Status, 6 Dec 2026 (late):** five more registered tests failed (EYE1, TC1, TH1, TH3, FC1; see "Late 6 Dec: eye labels, texture, thickness, face-cue chain"). At the 7 GP joins the sheet is a little thicker than around them (+1 to +17 µm), but not doubled. No cue found so far separates joins from tears, or finds joins outside GP.
+
 **Status, 6 Dec 2026 (evening):** the Paris 4 detector does **not** transfer to other scrolls. On 346 surfaces built around human-tagged fibre ends on PHerc 0139 and 1451, it scores tagged joins no higher than tagged breaks and plain ends (AUC .488). A model trained on one scroll's tags does not find the other scroll's (AUC .459 / .496). A hand-made cross-fibre discontinuity score does not separate them either (X4, AUC .558). See "Cross-scroll negative results (X2–X4)".
 
 **Status, 6 Dec 2026:** unchanged below, plus a physical join cue and a cross-scroll check (see "6 Dec additions"). Joins outside the GP section are still not found.
@@ -117,6 +119,23 @@ Both bars were written down before anything was scored; each test ran once. Scri
 - **Reading:** with X1 (AUC .747, n = 4, not significant) the GP detector is specific to Paris 4. In ±2 mm surfaces, tagged joins on 0139 and 1451 show no shared CT signature that a small CNN can learn. This does not show a join is invisible in CT. The surfaces are short (4 mm tall), and the tags are annotators' opinions.
 - `results/x2x3/x2_items.csv` lists every item: scroll, kind, fibre trace file, tag position (L0 voxels), tag logit, tile valid fraction, F0.
 
+## Late 6 Dec: eye labels, texture, thickness, face-cue chain (EYE1, TC1, TH1, TH3, FC1)
+Each bar was written down before the test ran; each test ran once. Scripts are in `code/extra/`; results are in `results/dec6late/`.
+
+| Test | What | Result | Bar | Verdict |
+|---|---|---|---|---|
+| EYE1 | Claude's eye on 15 blind 60 × 50 mm windows of the GP flats (7 with a join, 8 without), 76.8 µm/px, centre slab and face difference, random flips | 2 of 7 joins found within 10 mm (p .74); a join marked in 5 of the 8 windows that have none | ≥ 5 of 7, p < .05, false alarms ≤ 1/3 | fail |
+| TC1 | no learning: do texture and depth statistics change across a join (two different sheets) but not across a tear (one sheet)? 10 descriptors, 45 mm windows left and right of each column, on the spiral segments | GP joins AUC .674; tears AUC .691 | joins ≥ .80, tears ≤ .60 | fail: tears change as much as joins |
+| TH1 | thickness of the bright sheet run along depth at 2.4 µm steps (L3 surface volumes of the 3 GP spiral segments) | GP-join AUC .648; at the 7 joins the sheet is +13, +1, +16, +17, +3, +9, +12 µm thicker than the 57 µm median | AUC ≥ .80 | fail: thicker, not doubled |
+| TH3 | the same thickness at 4.8 µm, just inside vs just beyond human-tagged fibre ends on 0139 and 1451 (local crops), joins vs plain ends | pooled AUC .550, p .051 (0139 .613, 1451 .493); no doubling in any class | ≥ .65, p < .01, both scrolls > .5 | fail |
+| FC1 | the O14 chain (step outward one sheet width at a time from the outermost GP join and compare with half-shifted control windows), with the face cue F0 in place of the CNN score | chain z median 2.67 vs control 2.14, Wilcoxon p .147; chain angles Rayleigh p .97 | p < .05 and no angle lock | fail |
+
+- **Eye labels:** at 76.8 µm the joins look like the many other straight lines and cracks in the flats. An earlier eye test on CT cross-sections was also at chance (4 of 12). So no join labels were made by eye.
+- **Thickness:** all 7 GP joins are thicker than the background (5 of 7 by more than 1 sd), but by 1–17 µm, not by a second sheet. Either the overlap was pressed thin when it was glued, or these volumes do not resolve it. As a detector, thickness (.648) is weaker than the face cue F0 (.751).
+- **TH3 by class (median thickness just inside / just beyond the tag, µm):** 0139 joins 86/72, plain ends 84/77, breaks 82/67; 1451 joins 82/77, plain ends 86/77, breaks 91/72. The sheet is thinner beyond every kind of end; joins do not stand out.
+- **Team example:** the team's example join (L2 5478, 4807, 14145) lies outside GP (arc about 7.9–8.5 m). Its nearest spiral-mesh nodes on 7 windings are all 0.2–0.3 mm away, so its winding is ambiguous. FC1 put no chain position near it.
+- **FC1 on dev:** run inward through GP, the same chain lands within 16 mm of the next join on 5 of 6 steps. That is the data I had looked at, and chance for that is about .30, so it is not evidence.
+
 ## Method
 1. **Input:** 9 depth slabs from the public 2.4 µm surface volumes, averaged to 76.8 µm/px.
 2. **Patches:** 30 × 10 mm (392 × 130 px). Only patches with at least 98 % valid pixels are used. Every patch is normalised (mean and sd removed).
@@ -151,6 +170,7 @@ Both bars were written down before anything was scored; each test ran once. Scri
   - Umbilicus: `representations/umbilicus/20260411134726-umbilicus-20260524235033.json`.
 - `results/3d/gp_joins_3d.json`: the 7 known GP joins as full-height 3D lines (L2 voxels), in the VC3D point-collection format.
 - `results/o4`, `o9`–`o12`, `d1`: per-fold labels and AUC logs (`LOC` lines give the peak position on each held-out flat). `results/o9_mont.jpg`, `results/o11_mont.jpg`: label montages.
+- `code/extra/eye1_build.py`, `tc1.py`, `th1.py` with `th1an.py`, `th3.py`, `fc1.py`: the late 6 Dec tests. `results/dec6late/`: their outputs, EYE1's answers (written and hashed before the key was opened) and its key.
 - `labels/R1–R7.json`: the old ring pseudo-labels (angle-locked; kept for the record).
 
 ## Run

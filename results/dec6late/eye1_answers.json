@@ -1,0 +1,16 @@
+{"w00": {"mm": 25, "conf": 1, "note": "vertical line ~24-29 mm, bright in face panel ~25"},
+ "w01": {"mm": 41, "conf": 1, "note": "straight vertical dark line ~40-42, texture lighter to its right; another crack at 4"},
+ "w02": {"mm": null, "conf": 1, "note": "diagonal cracks only, no straight full-height edge"}
+,"w03": {"mm": 28, "conf": 1, "note": "curving dark full-height line ~27-28, grid more regular to its right"}
+,"w04": {"mm": 42, "conf": 1, "note": "curved full-height crack ~40-44, bright in face panel; weak"}
+,"w05": {"mm": 13, "conf": 1, "note": "two full-height dark lines 13 and 44 with edge cusps; window shows top/bottom edges (flat < 50 mm tall -> identifies the shortest flat; x still blind)"}
+,"w06": {"mm": 18, "conf": 1, "note": "straight dark/bright line ~18-19 upper half, ~13 lower"}
+,"w07": {"mm": 21, "conf": 2, "note": "two straight full-height lines 21 and 48, both bright in face panel; 21 doubled ~2 mm apart"}
+,"w08": {"mm": null, "conf": 1, "note": "only a curving crack 43-46; no straight edge"}
+,"w09": {"mm": 46, "conf": 1, "note": "lines ~18 and ~45-47 bound a lighter band; 44-47 doubled bright band in face panel"}
+,"w10": {"mm": 38, "conf": 1, "note": "shortest flat again (edges visible); cusp lines 14/48 look like mesh folds; faint bright band 36-40 in face panel"}
+,"w11": {"mm": 23, "conf": 1, "note": "big curving crack 40-46 (tear); straight bright line ~22-24 in face panel"}
+,"w12": {"mm": null, "conf": 1, "note": "shortest flat (3rd window); cusp lines 9/45 again = mesh; straight line at 6 but same kind as everywhere"}
+,"w13": {"mm": 37, "conf": 1, "note": "line ~37 upper half, brighter texture to its right; NOTE a masked edge is visible at 50-60 mm (amendment meant to exclude this)"}
+,"w14": {"mm": 5, "conf": 1, "note": "straight full-height doubled bright line ~4-6 in face panel; also ~20 upper half"}
+}

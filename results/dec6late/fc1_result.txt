@@ -1,0 +1,8 @@
+valid bins 0.867
+n steps 20 chain z median 2.67 control z median 2.14 Wilcoxon p 0.1471
+Rayleigh R 0.038 p 0.9719
+ring 9000 10250 n 7 zc med 2.61 zk med 1.79
+ring 6250 9000 n 13 zc med 2.74 zk med 2.33
+FC1 FAIL
+chain positions within 16 mm of team-example candidates: []
+inward GP sanity chain: error to next join (mm) per step [-14.8, -12.2, -1.3, 5.5, None, -7.0] hits <=16 mm 5 of 6

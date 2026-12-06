@@ -1,0 +1,4 @@
+T  GP-join AUC 0.648 (pos 24 neg 181) excess [13.01, 0.56, 15.7, 16.8, 2.65, 8.62, 12.19] bg median 56.68 sd 6.98
+PRIMARY T: FAIL
+M  GP-join AUC 0.599 (pos 24 neg 181) excess [101.84, -2.8, 87.75, 171.28, 59.37, 26.69, 118.07] bg median 668.72 sd 71.28
+Bm GP-join AUC 0.442 (pos 24 neg 181) excess [-2.95, -1.64, -5.33, 2.38, 3.19, 2.05, 4.14] bg median 106.19 sd 3.47
