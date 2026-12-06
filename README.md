@@ -2,6 +2,8 @@
 
 A CT-only detector for **kolleseis** (the glued overlaps where papyrus sheets were pasted into a roll) on PHerc. Paris 4, and a record of what did and did not work when we tried to grow it beyond the 7 joins the Vesuvius Challenge team marked on the Grand Prize banner. Every test had its pass bar written down before it ran. Failed tests are listed too.
 
+**Status, 6 Dec 2026:** unchanged below, plus a physical join cue and a cross-scroll check (see "6 Dec additions"). Joins outside the GP section are still not found.
+
 **Status, 5 Dec 2026 (replaces the 4 Dec status)**
 - **Shown:** trained on 6 of the 7 marked GP joins, a small CNN finds the 7th, for each of the 7 choices of held-out join (leave-one-out). Held-out AUC mean .917, and the top-scoring column lies within 16 mm of the banner arrow on 7 of 7 flats (chance about 4e-5). Judged against the raw banner arrows (no corrections). See "Main result".
 - **Shown (O13, registered before it ran):** the same leave-one-out works on the public spiral segments themselves (the data a full-scroll map would use). The held-out join is found within 16 mm on 5 of 7 (binomial p .005; one fold sits at a segment edge with no score and counts as a miss). Mean AUC .939. Errors lean about −10 mm, a small systematic offset. `results/o13/o13_result.txt`.
@@ -58,6 +60,40 @@ Model `b_k` (O12 baseline): trained on the GP flats except flat k, plus the 6 ot
   - Thickness in [kollesis-0139](https://github.com/TAUIL-Abd-Elilah/kollesis-0139): AUC .538.
   - Glue-band and fibre-continuity scores: 2–5 of 7 joins, all below their bars.
   - Mesh geometry: the gap to the neighbouring windings does not widen at the joins, AUC .47–.56.
+
+## 6 Dec additions: a physical join cue, a cross-scroll check, and more nulls
+Every test below had its pass bar written down before it ran. Scripts are in `code/extra/` (research scripts with local paths).
+
+**A physical cue that separates joins from tears (exploratory, `face.py`).** At a join, one face of the sheet is brighter across the depth slabs, as an extra glued layer would be.
+- F0 = mean(depth slabs 0–2) − mean(slabs 3–5), on the spiral segments, 5 mm bins.
+- At the 7 GP joins: above the GP background at all 7, AUC .751. The other face gives .478.
+- At the 190 outer pseudo-labels that turned out to be tears: AUC .518 (no cue).
+- At 4× resolution (L3, 19 µm; P16) the cue is the same: AUC .756, above background at 7/7. Bar .85 not met, so resolution is not the limit.
+
+**Cross-scroll check on human-tagged joins (X1, `x1an.py`).**
+- Annotators tagged kollesis ends (`kollesis_termination`) on PHerc 0139 fibres. 4 of these lie on published 0139 segment surface volumes.
+- A model trained on all 7 Paris 4 GP joins (frozen) scored those segments.
+- Local peak percentile in the segment: the 4 tagged joins .96 .97 .48 .96; 46 tagged breaks / untagged ends median .88.
+- AUC .747, one-sided Mann-Whitney p .054. The bar (AUC ≥ .80, p < .05) is not met; n = 4. Suggestive only.
+
+**Failed tests (registered):**
+
+| Test | What | Result |
+|---|---|---|
+| O14 | follow the ~165 mm join spacing outward from GP, chain windows vs half-shifted controls | Wilcoxon p .32, n 22: fail |
+| O15 | face-blind CNN (slabs 0–2, 6–8 hidden); do its middle-scroll peaks carry F0? | MWU p .33: fail (GP LOO still .857) |
+| P16 | F0 at 19 µm | AUC .756 < .85: fail |
+| X1 | Paris 4 GP model at 0139 tagged joins | AUC .747, p .054: not shown |
+
+**Exploratory nulls at the 7 GP joins (known-answer checks):**
+- Ends of long surface-prediction tracks (team spiral dataset `tracks/`): AUC .42–.46.
+- lasagna gradient magnitude (winding density): AUC .548.
+- Horizontal CT crops judged blind by eye: 4 of 12 correct (chance).
+
+**Label sources checked:**
+- Team `same_windings.json`: 154 lines, none marked as joins.
+- Public `eval_fibers` (645 traces): all tag lists empty.
+- 0332 and 1451 tagged joins: they do not lie on published segment meshes (different frame, or debug patches).
 
 ## Method
 1. **Input:** 9 depth slabs from the public 2.4 µm surface volumes, averaged to 76.8 µm/px.
