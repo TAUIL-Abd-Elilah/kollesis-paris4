@@ -1,0 +1,12 @@
+PRIMARY HF3b 1451 |D| kol vs end AUC 0.475 p 0.68 n 53/60; kol vs break AUC 0.522 p 0.341 n 53/60 -> FAIL
+  1451 kol vs end |D| AUC 0.475 p 0.68 n 53/60
+  1451 kol vs break |D| AUC 0.522 p 0.341 n 53/60
+  1451 break vs end |D| AUC 0.445 p 0.851 n 60/60
+  0139 kol vs end |D| AUC 0.510 p 0.43 n 53/60
+  0139 kol vs break |D| AUC 0.403 p 0.962 n 53/60
+  0139 break vs end |D| AUC 0.617 p 0.0135 n 60/60
+  pooled kol vs end |D| AUC 0.492 p 0.586 n 106/120
+  pooled kol vs break |D| AUC 0.470 p 0.781 n 106/120
+  pooled break vs end |D| AUC 0.520 p 0.295 n 120/120
+  1451 kol D>0 share 0.45 (n 53)
+  0139 kol D>0 share 0.57 (n 53)

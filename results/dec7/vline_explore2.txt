@@ -1,0 +1,16 @@
+w00 JOIN S med 0.408 p95 0.575 max 0.675 at 58.5 mm | join@12.6 mm (unflipped) S 0.472 share of cols above 0.287
+w01 JOIN S med 0.371 p95 0.512 max 0.684 at 49.3 mm | join@24.2 mm (unflipped) S 0.595 share of cols above 0.008
+w02 ctrl S med 0.444 p95 0.584 max 0.669 at 7.1 mm
+w03 JOIN S med 0.371 p95 0.528 max 0.607 at 57.4 mm | join@11.1 mm (unflipped) S 0.550 share of cols above 0.024
+w04 ctrl S med 0.472 p95 0.606 max 0.719 at 34.5 mm
+w06 ctrl S med 0.362 p95 0.503 max 0.591 at 0.9 mm
+w07 ctrl S med 0.358 p95 0.509 max 0.624 at 14.0 mm
+w08 JOIN S med 0.306 p95 0.512 max 0.662 at 30.7 mm | join@27.9 mm (unflipped) S 0.587 share of cols above 0.017
+w09 ctrl S med 0.309 p95 0.525 max 0.622 at 20.0 mm
+w10 JOIN S med 0.284 p95 0.440 max 0.575 at 11.6 mm | join@17.1 mm (unflipped) S 0.350 share of cols above 0.187
+w11 JOIN S med 0.269 p95 0.487 max 0.584 at 45.8 mm | join@41.6 mm (unflipped) S 0.469 share of cols above 0.065
+w12 ctrl S med 0.359 p95 0.509 max 0.600 at 11.7 mm
+w13 ctrl S med 0.298 p95 0.472 max 0.553 at 0.3 mm
+w14 ctrl S med 0.411 p95 0.600 max 0.729 at 48.2 mm
+null positions 4060 P(r<=.025) 0.201  P(r<=.065) 0.352  P(r<=.01) 0.123
+joins with r<=.025: 3 of 6 binomial P(>=k|p0) 0.1001

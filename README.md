@@ -2,6 +2,8 @@
 
 A CT-only detector for **kolleseis** (the glued overlaps where papyrus sheets were pasted into a roll) on PHerc. Paris 4, and a record of what did and did not work when we tried to grow it beyond the 7 joins the Vesuvius Challenge team marked on the Grand Prize banner. Every test had its pass bar written down before it ran. Failed tests are listed too.
 
+**Status, 7 Dec 2026:** the public fibre predictions do not mark joins either. At human-tagged fibre ends on 1451, joins match plain ends in fibre presence (FB3), fibre width (WD3), a bend of the sheet at the tag (NK3), and two-layer stacking at 38.4 µm (HF3, HF3b). Claude's eye on blind fibre maps of the GP joins found 1 of 7 (EYE2). Two registered tests now run at the model's native 9.6 µm: HF4 on the tags, and HF5 at the 7 GP joins, where an overlap is known to exist. See "Fibre-model tests". Label caveat: before 24 Sep 2026 breaks were saved as plain ends.
+
 **Status, 6 Dec 2026 (late):** five more registered tests failed (EYE1, TC1, TH1, TH3, FC1; see "Late 6 Dec: eye labels, texture, thickness, face-cue chain"). At the 7 GP joins the sheet is a little thicker than around them (+1 to +17 µm), but not doubled. No cue found so far separates joins from tears, or finds joins outside GP.
 
 **Status, 6 Dec 2026 (evening):** the Paris 4 detector does **not** transfer to other scrolls. On 346 surfaces built around human-tagged fibre ends on PHerc 0139 and 1451, it scores tagged joins no higher than tagged breaks and plain ends (AUC .488). A model trained on one scroll's tags does not find the other scroll's (AUC .459 / .496). A hand-made cross-fibre discontinuity score does not separate them either (X4, AUC .558). See "Cross-scroll negative results (X2–X4)".
@@ -118,6 +120,7 @@ Both bars were written down before anything was scored; each test ran once. Scri
 - **Confound:** the share of papyrus (non-air) pixels in the tile alone gives .640 on 0139 (p .002) and .61 / .60 in X3. So on 0139, joins sit where the sheet tracks better. The surfaces differ a little in geometry between classes, and no CT pattern beyond that was found.
 - **Reading:** with X1 (AUC .747, n = 4, not significant) the GP detector is specific to Paris 4. In ±2 mm surfaces, tagged joins on 0139 and 1451 show no shared CT signature that a small CNN can learn. This does not show a join is invisible in CT. The surfaces are short (4 mm tall), and the tags are annotators' opinions.
 - `results/x2x3/x2_items.csv` lists every item: scroll, kind, fibre trace file, tag position (L0 voxels), tag logit, tile valid fraction, F0.
+- **Label caveat (found 7 Dec):** the `break` tag exists only since villa #1879 (24 Sep 2026). Before that, breaks were saved as plain ends. So "plain end" is partly breaks for tags made before 24 Sep: 120 of 1310 tags on 1451, but 677 of 1252 on 0139. Every joins-vs-plain-ends result here (X1–X4 and the fibre tests below) carries this mix, mostly on 0139.
 
 ## Late 6 Dec: eye labels, texture, thickness, face-cue chain (EYE1, TC1, TH1, TH3, FC1)
 Each bar was written down before the test ran; each test ran once. Scripts are in `code/extra/`; results are in `results/dec6late/`.
@@ -135,6 +138,35 @@ Each bar was written down before the test ran; each test ran once. Scripts are i
 - **TH3 by class (median thickness just inside / just beyond the tag, µm):** 0139 joins 86/72, plain ends 84/77, breaks 82/67; 1451 joins 82/77, plain ends 86/77, breaks 91/72. The sheet is thinner beyond every kind of end; joins do not stand out.
 - **Team example:** the team's example join (L2 5478, 4807, 14145) lies outside GP (arc about 7.9–8.5 m). Its nearest spiral-mesh nodes on 7 windings are all 0.2–0.3 mm away, so its winding is ambiguous. FC1 put no chain position near it.
 - **FC1 on dev:** run inward through GP, the same chain lands within 16 mm of the next join on 5 of 6 steps. That is the data I had looked at, and chance for that is about .30, so it is not evidence.
+
+## Fibre-model tests (6–7 Dec): the public fibre predictions at joins
+The Vesuvius Challenge publishes fibre predictions for Paris 4, 0139, 1451 and 0332 (`representations/predictions/fibers/`, lasagna fibre model). We used them as a second, learned view of the papyrus. Every bar was written down before the test ran; each test ran once.
+
+**Reading the channels** (checked here; the format is not documented that we could find):
+- Newest model (multi-channel zarr, vc-delta3d codec with an `NGI1` header, 4-D chunks, channel axis first; decode with vc-delta3d ≥ 0.3.2): channels are presence, nx, ny, width, sheet_nx, sheet_ny (uint8).
+- `nx, ny` decode as `(v − 127.5) / 127.5`. They are the **xy part of a 3D unit fibre direction**. Where |(nx, ny)| ≥ .9 the fibre is horizontal and runs along the sheet (median |cos| with the mesh's horizontal tangent .99). Where it is < .4 the fibre is near-vertical.
+- `sheet_nx, sheet_ny` are the xy part of the sheet normal (|cos| with the mesh normal .99; the sign convention differs from ours).
+- Levels: the multi-channel zarr's `.zattrs` (`lasagna` block) names `sd2/2` as the native prediction, at scale 4 (9.6 µm for a 2.4 µm scan). `sd2/3` and `sd2/4` (19.2 and 38.4 µm) are 2× pools: mean for presence and width, a second-moment mean for the direction channels. Width is stored in base voxels (`uint8-base-voxels`).
+- The older 0139 model (per-channel ome.zarr: `_presence`, `_nx`, `_ny`, blosc) follows the same convention. On traced fibres, 75–87 % read as horizontal and lie along the trace.
+- At 38.4 µm the maps show the papyrus grid clearly: horizontal fibres as streaks, vertical fibres as lines 0.5–1 mm apart. Example: `results/fibre/fibre_map_example.png` (Paris 4, segment w038-045, arc 10414–10454 mm, at least 60 mm from any GP join; all-fibre presence, horizontal-fibre presence, and the depth of the horizontal layer).
+
+| Test | What | Result | Bar | Verdict |
+|---|---|---|---|---|
+| FB3 | fibre presence within ±154 µm of the surface, 1–12 mm inside vs outside each tagged fibre end (an overlap should add a sheet on the inside), joins vs plain ends, 1451 | AUC .380 (joins *lower*); 0139 .477 | ≥ .65, p < .01 | fail |
+| EYE2 | Claude's eye on 14 blind 60 mm windows of fibre maps (all fibres + horizontal fibres, 4 height bands) on the 3 GP spiral segments | 1 of 7 joins within 10 mm (p .94); a join marked in 3 of 8 windows that have none | ≥ 5 of 7, p < .05, false alarms ≤ 1/3 | fail |
+| WD3 | fibre width (model channel) 1–12 mm on each side of a tagged fibre end: two glued sheets come from different strips, so width could change across a join, 1451 | AUC .514 (joins vs plain ends) | ≥ .65, p < .01 | fail |
+| NK3 | sheet-normal kink at the tag (the upper sheet's edge is a step), angle between model normal and surface normal within 1 mm vs 3–12 mm, 1451 | AUC .463; the kink marks breaks instead (breaks vs ends .635, p .005) | ≥ .65, p < .01 | fail |
+| HF3 | two separate horizontal-fibre layers along the normal (±154 µm; model level 4, 38.4 µm), 1–12 mm inside vs outside the tag, 1451 | AUC .434 (joins vs plain ends), .473 vs breaks; 0139 .599 (not the primary) | ≥ .65, p < .01, and ≥ .55 vs breaks | fail |
+| HF3b | the same, two-sided: the overlap can lie on either side of the tag (a lower sheet's fibre seems to end where the upper sheet covers it) | AUC .475 vs plain ends, .522 vs breaks | same | fail |
+
+- **Resolution (noted before HF3 was scored):** at 38.4 µm two sheets about 57 µm apart are only 1.5 voxels apart, with the layer between them pooled in. So HF3 can hardly resolve an overlap. HF4 repeats HF3 at the native 9.6 µm. HF5 asks the prior question: do the 7 GP joins, where an overlap exists, show the layering at 9.6 µm? Both were registered before HF3 had a result.
+- **HF3:** at 38.4 µm only 3–4 % of points on 1451 show two separate horizontal layers, in every class. Breaks show more layering just inside the end than plain ends do (0139 AUC .658, p .001), probably from damage.
+- **WD3:** the width channel is almost flat at these tags (class medians 78–79 base voxels, about 190 µm; median change 1 unit), so it carries little sheet-to-sheet difference here.
+- **EYE2:** the clear straight lines in the fibre maps are air cracks. Many repeat once per turn (25–32 mm apart in this inner part of the roll). Joins were not recognisable by eye.
+- **After the key was opened** (not evidence): in 4 join windows the join lies on a straight vertical line that runs through all bands. But vertical fibre lines are everywhere, so this cannot be told from chance without fresh data.
+- **Straight vertical lines (post hoc, GP only, not evidence):** a straightness score for vertical-fibre lines put 3 of 6 GP join columns in the top 2.5 % of their windows, but taking the best spot within ±1 mm inflates such ranks; against a null with the same local-max step the result is p .10. Not significant, so no registered test was built on it.
+- **EYE3 not run:** an unblinded look at one GP join in a 19.2 µm GP render showed an irregular vertical edge 0.5–2.5 mm from the join arrow, but the same 60 mm window holds 4–5 other vertical cracks that look the same. A blind eye test would repeat EYE1. A striation-continuity test at 19.2 µm was not run either: E1 already tested H-fibre continuity on these segments and failed at every crack.
+- **TL1 dropped before running (label geometry, no CT):** the plan was to ask whether a join tag's neighbours on the same vertical line of fibre ends are also join tags. A skeptic review stopped it. Since villa #1815 (17 Sep), VC3D draws seams from the tags, so annotators can tag along them and a pass would be circular (only 48 of 1310 tags on 1451 are older). And vertical traces lean 0.16–0.27 mm in xy per mm of height, so the pre-set on-line box would miss true lines.
 
 ## Method
 1. **Input:** 9 depth slabs from the public 2.4 µm surface volumes, averaged to 76.8 µm/px.
@@ -171,6 +203,7 @@ Each bar was written down before the test ran; each test ran once. Scripts are i
 - `results/3d/gp_joins_3d.json`: the 7 known GP joins as full-height 3D lines (L2 voxels), in the VC3D point-collection format.
 - `results/o4`, `o9`–`o12`, `d1`: per-fold labels and AUC logs (`LOC` lines give the peak position on each held-out flat). `results/o9_mont.jpg`, `results/o11_mont.jpg`: label montages.
 - `code/extra/eye1_build.py`, `tc1.py`, `th1.py` with `th1an.py`, `th3.py`, `fc1.py`: the late 6 Dec tests. `results/dec6late/`: their outputs, EYE1's answers (written and hashed before the key was opened) and its key.
+- `code/fibre/`: the fibre-model tests (6–7 Dec): channel check `fbsem.py`, `fb3.py`/`fb3an.py`, `eye2_build.py`, `wd3.py`, `hf3.py`/`hf3an.py`/`hf3b.py`, `fb1.py`/`fb1an.py`, `hf1.py`/`hf1an.py`, the post-hoc explorations `hmap.py` and `vline_explore*.py`, and the sealed-0332 item draw `x332_prep.py` / surface builder `x332batch.py` (not run). `results/dec7/`: outputs, EYE2's answers and key, and SHA-256 of the answers, key and sealed item list.
 - `labels/R1–R7.json`: the old ring pseudo-labels (angle-locked; kept for the record).
 
 ## Run
@@ -192,7 +225,8 @@ Needs torch and a GPU for training. One train + GP check takes about 4 min on an
 ## Credits
 - **Vesuvius Challenge team:** the scan, the segments and meshes, the umbilicus, the GP banner join marks, and the kollesis idea in the winding-annotation docs.
 - **Diego-dcv** (vesuvius-topological-grid): sheet-width estimates for Paris 4.
-- **villa** `fiber_uv_kollesis.py` and **VC3D** FiberMapKollesis: related seam tools.
+- **villa** `fiber_uv_kollesis.py` and **VC3D** FiberMapKollesis (villa #1815, skyward7187): related seam tools. FiberMapKollesis reads the kollesis tags back as vertical seams and predicts untagged seams from sheet lengths, the same idea as our sheet-width chain (G2, O14, FC1). Fibre-end tags: villa #1810, #1815, #1879.
+- **Vesuvius Challenge** fibre predictions (`representations/predictions/fibers/`) used in the fibre-model tests.
 
 Code: MIT. Data derived from Vesuvius Challenge open data: CC BY-NC 4.0.
 Developed with AI assistance under my direction.

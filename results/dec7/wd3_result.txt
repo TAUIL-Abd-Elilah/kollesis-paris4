@@ -1,0 +1,18 @@
+1451 items 173 missing chunks 0 NaN A 0 NaN K 0
+PRIMARY WD3 (A) kol vs end AUC 0.514 p 0.397 n 53/60; kol vs break AUC 0.430 p 0.905 n 53/60 -> FAIL
+PRIMARY NK3 (K) kol vs end AUC 0.463 p 0.752 n 53/60; kol vs break AUC 0.339 p 0.998 n 53/60 -> FAIL
+  A  kol vs end AUC 0.514 p 0.397 n 53/60
+  A  kol vs break AUC 0.430 p 0.905 n 53/60
+  A  break vs end AUC 0.583 p 0.0557 n 60/60
+  AH kol vs end AUC 0.467 p 0.734 n 53/60
+  AH kol vs break AUC 0.463 p 0.753 n 53/60
+  AH break vs end AUC 0.501 p 0.492 n 60/60
+  KS kol vs end AUC 0.480 p 0.647 n 53/60
+  KS kol vs break AUC 0.465 p 0.738 n 53/60
+  KS break vs end AUC 0.515 p 0.391 n 60/60
+  K  kol vs end AUC 0.463 p 0.752 n 53/60
+  K  kol vs break AUC 0.339 p 0.998 n 53/60
+  K  break vs end AUC 0.635 p 0.00533 n 60/60
+  kol   median width in 79.0 out 78.0 signed +0.00 (H-only +0.00) |dW| 1.00 KS 0.073 | angle near 13.4 far 13.0 K -0.18
+  end   median width in 79.0 out 79.0 signed +0.00 (H-only +0.00) |dW| 1.00 KS 0.073 | angle near 14.7 far 13.4 K +0.41
+  break median width in 79.0 out 78.0 signed +1.00 (H-only +0.00) |dW| 1.00 KS 0.084 | angle near 15.6 far 12.9 K +2.46

@@ -1,0 +1,28 @@
+items 346 NaN D 0
+1451 semantics on the traced fibre (middle row, presence>=32): n 45124, |f|>=.9 share 0.80, median |cos(f, own tangent)| of those 1.00
+0139 semantics on the traced fibre (middle row, presence>=32): n 50474, |f|>=.9 share 0.80, median |cos(f, own tangent)| of those 1.00
+PRIMARY 1451 kol vs end AUC 0.434 p 0.888 n 53/60; kol vs break AUC 0.473 p 0.689 n 53/60 -> FAIL
+  1451 kol vs end D  AUC 0.434 p 0.888 n 53/60
+  1451 kol vs end Ds AUC 0.462 p 0.758 n 53/60
+  1451 kol vs break D  AUC 0.473 p 0.689 n 53/60
+  1451 kol vs break Ds AUC 0.497 p 0.52 n 53/60
+  1451 break vs end D  AUC 0.461 p 0.773 n 60/60
+  1451 break vs end Ds AUC 0.474 p 0.692 n 60/60
+  0139 kol vs end D  AUC 0.599 p 0.0347 n 53/60
+  0139 kol vs end Ds AUC 0.627 p 0.0101 n 53/60
+  0139 kol vs break D  AUC 0.419 p 0.932 n 53/60
+  0139 kol vs break Ds AUC 0.460 p 0.767 n 53/60
+  0139 break vs end D  AUC 0.658 p 0.0014 n 60/60
+  0139 break vs end Ds AUC 0.656 p 0.00163 n 60/60
+  pooled kol vs end D  AUC 0.522 p 0.288 n 106/120
+  pooled kol vs end Ds AUC 0.547 p 0.111 n 106/120
+  pooled kol vs break D  AUC 0.454 p 0.882 n 106/120
+  pooled kol vs break Ds AUC 0.479 p 0.711 n 106/120
+  pooled break vs end D  AUC 0.565 p 0.0413 n 120/120
+  pooled break vs end Ds AUC 0.570 p 0.0309 n 120/120
+  1451 kol   median H2 share inside 0.032 outside 0.031 | near-tag inside 0.030 outside 0.028 | D -0.001
+  1451 end   median H2 share inside 0.043 outside 0.041 | near-tag inside 0.040 outside 0.040 | D -0.001
+  1451 break median H2 share inside 0.035 outside 0.033 | near-tag inside 0.043 outside 0.035 | D +0.001
+  0139 kol   median H2 share inside 0.106 outside 0.094 | near-tag inside 0.121 outside 0.100 | D +0.005
+  0139 end   median H2 share inside 0.095 outside 0.091 | near-tag inside 0.102 outside 0.095 | D -0.004
+  0139 break median H2 share inside 0.109 outside 0.086 | near-tag inside 0.115 outside 0.087 | D +0.020

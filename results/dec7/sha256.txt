@@ -1,0 +1,3 @@
+c5eee75bf0cf3be8709f2493b5da9d5be4dfc6c9bbd89251756dac6bcac9069b *blind3/answers.json
+339e781d406400b2acfbed4553dfaa7fd61cb0d8eedc5895dd8ebc637f6d986c *blind3/KEY_do_not_open.json
+3c9dc838a62daf9d8017ad62f57e663aade0769e47764e874451c2ec9f29a4ab *x332/items.json
