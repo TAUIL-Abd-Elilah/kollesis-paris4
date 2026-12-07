@@ -1,0 +1,18 @@
+1451 items 173 NaN D 0
+semantics on the traced fibre at 9.6 um (middle row, presence>=32): n 59082, |f|>=.9 share 0.80, median |cos(f, own tangent)| of those 1.00
+PRIMARY HF4 1451 |D| kol vs end AUC 0.481 p 0.637 n 53/60; kol vs break AUC 0.646 p 0.00376 n 53/60 -> FAIL
+  AD  kol vs end AUC 0.481 p(greater) 0.637 n 53/60
+  AD  kol vs break AUC 0.646 p(greater) 0.00376 n 53/60
+  AD  break vs end AUC 0.345 p(greater) 0.998 n 60/60
+  D   kol vs end AUC 0.553 p(greater) 0.165 n 53/60
+  D   kol vs break AUC 0.638 p(greater) 0.00591 n 53/60
+  D   break vs end AUC 0.442 p(greater) 0.864 n 60/60
+  ADS kol vs end AUC 0.471 p(greater) 0.703 n 53/60
+  ADS kol vs break AUC 0.443 p(greater) 0.855 n 53/60
+  ADS break vs end AUC 0.525 p(greater) 0.319 n 60/60
+  DS  kol vs end AUC 0.549 p(greater) 0.184 n 53/60
+  DS  kol vs break AUC 0.554 p(greater) 0.161 n 53/60
+  DS  break vs end AUC 0.477 p(greater) 0.671 n 60/60
+  kol   median H2 share inside 0.058 outside 0.036 | stack share inside 0.002 outside 0.001 | D>0 share 0.64 (n 53)
+  end   median H2 share inside 0.057 outside 0.051 | stack share inside 0.002 outside 0.001 | D>0 share 0.53 (n 60)
+  break median H2 share inside 0.052 outside 0.062 | stack share inside 0.003 outside 0.003 | D>0 share 0.48 (n 60)

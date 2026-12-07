@@ -1,0 +1,16 @@
+  join 10353.0: points 3276 (near 1125, far 1404)  H2 near 0.018 far 0.028 delta -0.011 | S near 0.0009 far 0.0021 delta -0.0012
+  ctrl 10433.0: points 3249 (near 1116, far 1395)  H2 near 0.022 far 0.039 delta -0.017 | S near 0.0009 far 0.0007 delta +0.0002
+  join 10514.8: points 3231 (near 1107, far 1377)  H2 near 0.035 far 0.038 delta -0.003 | S near 0.0000 far 0.0022 delta -0.0022
+  ctrl 10594.8: points 3240 (near 1107, far 1386)  H2 near 0.042 far 0.052 delta -0.010 | S near 0.0027 far 0.0007 delta +0.0020
+  join 10672.2: points 3258 (near 1125, far 1395)  H2 near 0.037 far 0.039 delta -0.001 | S near 0.0009 far 0.0029 delta -0.0020
+  ctrl 10752.2: points 2963 (near 812, far 1404)  H2 near 0.042 far 0.025 delta +0.017 | S near 0.0000 far 0.0014 delta -0.0014
+  join 10836.3: points 3240 (near 1107, far 1386)  H2 near 0.032 far 0.044 delta -0.012 | S near 0.0009 far 0.0007 delta +0.0002
+  ctrl 10916.3: points 3222 (near 1107, far 1377)  H2 near 0.034 far 0.034 delta +0.000 | S near 0.0000 far 0.0044 delta -0.0044
+  join 11004.5: points 3231 (near 1107, far 1386)  H2 near 0.045 far 0.041 delta +0.004 | S near 0.0000 far 0.0022 delta -0.0022
+  ctrl 11084.5: points 3249 (near 1116, far 1395)  H2 near 0.074 far 0.054 delta +0.021 | S near 0.0045 far 0.0022 delta +0.0023
+  join 11173.4: points 3057 (near 897, far 1404)  H2 near 0.045 far 0.051 delta -0.007 | S near 0.0011 far 0.0007 delta +0.0004
+  ctrl 11253.4: points 3285 (near 1125, far 1413)  H2 near 0.052 far 0.040 delta +0.013 | S near 0.0036 far 0.0014 delta +0.0021
+  join 11352.0: points 3285 (near 1125, far 1404)  H2 near 0.030 far 0.038 delta -0.008 | S near 0.0018 far 0.0007 delta +0.0011
+  ctrl 11432.0: points 3276 (near 1116, far 1404)  H2 near 0.056 far 0.047 delta +0.009 | S near 0.0045 far 0.0028 delta +0.0016
+PRIMARY HF5 H2 delta joins vs controls AUC 0.265 p 0.936 n 7/7; delta > 0 at 1 of 7 joins -> FAIL
+  S (H,V,H stack) delta joins vs controls AUC 0.286 p 0.918; join deltas > 0: 3 of 7

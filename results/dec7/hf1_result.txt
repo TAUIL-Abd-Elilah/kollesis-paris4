@@ -1,0 +1,10 @@
+segments done 28 of 28
+H2  GP-join AUC 0.595 (pos 24 neg 192)  tear AUC 0.357 (tear bins 246, other 1789)  excess [0.013, 0.01, 0.0, 0.019, 0.015, 0.006, 0.007]  bg sd 0.009
+Hs  GP-join AUC 0.602 (pos 24 neg 192)  tear AUC 0.336 (tear bins 246, other 1789)  excess [0.035, 0.004, -0.001, 0.043, 0.022, 0.011, 0.018]  bg sd 0.016
+Vs  GP-join AUC 0.332 (pos 24 neg 192)  tear AUC 0.449 (tear bins 246, other 1789)  excess [0.015, 0.005, 0.004, -0.0, 0.019, -0.003, -0.002]  bg sd 0.014
+Hr  GP-join AUC 0.596 (pos 24 neg 192)  tear AUC 0.330 (tear bins 246, other 1789)  excess [0.084, 0.014, -0.0, 0.102, 0.051, 0.037, 0.043]  bg sd 0.040
+S   GP-join AUC 0.540 (pos 23 neg 185)  tear AUC 0.497 (tear bins 152, other 1572)  excess [0.365, 0.4, 0.952, 0.0, 0.99, -0.059, 0.135]  bg sd 0.363
+   S at the bin nearest each join (offsets, + = H layer deeper toward higher arc): [0.0, -0.23, 0.95, 0.0, 0.19, -0.06, 0.13]
+   S within +-8 mm: [[0.37, 0.06, 0.0, 0.0], [0.4, -0.23, -0.16], [0.36, 0.95, 0.0, 0.0], [-0.63, 0.0, 0.0], [0.99, 0.19, -0.06], [None, -0.06, -0.63], [0.0, 0.13, 0.02, 0.0]]
+   signs + 3 - 2
+PRIMARY H2: FAIL

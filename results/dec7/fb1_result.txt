@@ -1,0 +1,7 @@
+segments done 28 of 28
+Ps   GP-join AUC 0.421 (pos 24 neg 192)  tear AUC 0.340 (tear bins 246, other 1794)  excess [0.039, 0.03, 0.014, 0.007, -0.008, -0.011, -0.022]  bg sd 0.033
+Pm   GP-join AUC 0.413 (pos 24 neg 192)  tear AUC 0.332 (tear bins 246, other 1794)  excess [4.272, 3.898, 2.656, 1.214, -1.382, -0.882, -3.228]  bg sd 4.484
+Wd   GP-join AUC 0.504 (pos 24 neg 192)  tear AUC 0.623 (tear bins 246, other 1789)  excess [1.533, 0.917, 0.6, -0.131, 0.525, 1.235, 1.312]  bg sd 2.178
+cPs  GP-join AUC 0.378 (pos 21 neg 148)  tear AUC 0.664 (tear bins 199, other 1436)  excess [-0.0, -0.0, 0.0, 0.001, 0.0, None, -0.0]  bg sd 0.001
+cWd  GP-join AUC 0.540 (pos 21 neg 148)  tear AUC 0.568 (tear bins 199, other 1436)  excess [0.772, 0.657, 0.15, -0.353, 2.123, None, 0.821]  bg sd 0.812
+PRIMARY Ps: FAIL
