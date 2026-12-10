@@ -1,0 +1,8 @@
+0139->1451: AUC 0.745 p 3.169e-11 (n kol 66 / ctrl 578); baseline AUC 0.735; kol vs break 0.782, kol vs end 0.660
+1451->0139: AUC 0.786 p 8.354e-10 (n kol 43 / ctrl 277); baseline AUC 0.694; kol vs break 0.911, kol vs end 0.655
+Stouffer combined p 3.253e-19
+PRIMARY: FAIL (bar: both AUC >= .70, combined p < .01, baseline >= .05 lower each way)
+secondary 0139 5-fold: AUC 0.667 (kol 43 of 320)
+secondary 1451 5-fold: AUC 0.898 (kol 66 of 644)
+secondary 1451 annotator 'kb' 5-fold: AUC 0.930 (kol 30 of 430)
+kol share by annotator: 0139/dj 9/42, 0139/kb 12/76, 0139/lt 22/202, 1451/dj 22/132, 1451/kb 30/430, 1451/lt 14/82

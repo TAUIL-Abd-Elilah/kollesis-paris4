@@ -1,0 +1,3 @@
+kol vs end LOSO DINOVOL [0.553 0.595] baseline [0.427 0.499] margin [0.126 0.097]
+DINOVOL+baseline [0.548 0.596]
+perm null of min-direction AUC: 95th pct 0.553 p 0.05472636815920398

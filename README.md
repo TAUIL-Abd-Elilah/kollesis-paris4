@@ -2,6 +2,8 @@
 
 A CT-only detector for **kolleseis** (the glued overlaps where papyrus sheets were pasted into a roll) on PHerc. Paris 4, and a record of what did and did not work when we tried to grow it beyond the 7 joins the Vesuvius Challenge team marked on the Grand Prize banner. Every test had its pass bar written down before it ran. Failed tests are listed too.
 
+**Status, 10 Dec 2026 (final for December):** a frozen self-supervised CT model does not find joins either (D1). We embedded 128³ crops (9.6 µm) around 964 human tags made on 0139 and 1451 after 24 Sep, with the team's DINOVOL teacher `scrollprize/dinovol_ps8_9.6um_101626`, and fitted a linear probe on one scroll to test on the other. It ranks joins above breaks and plain ends (AUC .745 / .786), but simple crop statistics (papyrus fraction, intensity quantiles) do almost as well on 0139 → 1451 (.735), so the bar (beat that baseline by ≥ .05 both ways) fails. What transfers is mostly "breaks look damaged". Joins vs plain ends alone: .66 as a secondary, and .55 / .60 when trained on that pair (exploratory, permutation p .055). The sealed 0332 tags were not used. See "Frozen CT model (D1, 10 Dec)".
+
 **Status, 7 Dec 2026 (final for the fibre route):** the public fibre predictions do not mark joins either. At human-tagged fibre ends on 1451, joins match plain ends in fibre presence (FB3), fibre width (WD3), a bend of the sheet at the tag (NK3), and two-layer stacking at 38.4 µm (HF3, HF3b) and at the native 9.6 µm (HF4). At the 7 GP joins, where an overlap is known to exist, the model shows no extra horizontal-fibre layer (HF5, 9.6 µm), and whole-segment maps of fibre presence and two-layer stacking on the 28 Paris 4 segments do not single out the joins (FB1, HF1). Claude's eye on blind fibre maps of the GP joins found 1 of 7 (EYE2). Every bar was set before its test ran; all failed. See "Fibre-model tests". Label caveat: before 24 Sep 2026 breaks were saved as plain ends.
 
 **Status, 6 Dec 2026 (late):** five more registered tests failed (EYE1, TC1, TH1, TH3, FC1; see "Late 6 Dec: eye labels, texture, thickness, face-cue chain"). At the 7 GP joins the sheet is a little thicker than around them (+1 to +17 µm), but not doubled. No cue found so far separates joins from tears, or finds joins outside GP.
@@ -171,6 +173,20 @@ The Vesuvius Challenge publishes fibre predictions for Paris 4, 0139, 1451 and 0
 - **Straight vertical lines (post hoc, GP only, not evidence):** a straightness score for vertical-fibre lines put 3 of 6 GP join columns in the top 2.5 % of their windows, but taking the best spot within ±1 mm inflates such ranks; against a null with the same local-max step the result is p .10. Not significant, so no registered test was built on it.
 - **EYE3 not run:** an unblinded look at one GP join in a 19.2 µm GP render showed an irregular vertical edge 0.5–2.5 mm from the join arrow, but the same 60 mm window holds 4–5 other vertical cracks that look the same. A blind eye test would repeat EYE1. A striation-continuity test at 19.2 µm was not run either: E1 already tested H-fibre continuity on these segments and failed at every crack.
 - **TL1 dropped before running (label geometry, no CT):** the plan was to ask whether a join tag's neighbours on the same vertical line of fibre ends are also join tags. A skeptic review stopped it. Since villa #1815 (17 Sep), VC3D draws seams from the tags, so annotators can tag along them and a pass would be circular (only 48 of 1310 tags on 1451 are older). And vertical traces lean 0.16–0.27 mm in xy per mm of height, so the pre-set on-line box would miss true lines.
+
+## Frozen CT model (D1, 10 Dec)
+Registered before the model was downloaded or any crop fetched. One run. Code `code/dino/`, numbers `results/dec10_dino/`.
+- **Items:** every horizontal-fibre tag on PHerc 0139 and 1451 whose fibre file is dated on or after 24 Sep 2026 (villa #1879, when "break" became its own tag): 0139 kol 43 / break 141 / end 136; 1451 kol 66 / break 403 / end 175. All 964 crops built, 0 failures (`items.csv`).
+- **Features:** 128³ voxels of the 2.399 µm volume's level 2 (9.6 µm) centred on the tag, robust per-crop normalisation (the model's own), frozen teacher of `scrollprize/dinovol_ps8_9.6um_101626` (24.5 M parameters). Feature = mean of the central 2³ and 6³ patch tokens plus the CLS token, averaged with the z-flipped crop.
+- **Probe:** standardise, logistic regression (C 0.1, balanced), train on one scroll, test on the other.
+
+| Test | Result | Bar | Verdict |
+|---|---|---|---|
+| D1 0139 → 1451, joins vs breaks + ends | AUC .745 (p 3e-11); crop-statistics baseline .735 | ≥ .70, combined p < .01, ≥ .05 above baseline both ways | fail (margin .010) |
+| D1 1451 → 0139 | AUC .786 (p 8e-10); baseline .694 | same | (margin .092) |
+
+- **Secondary:** joins vs breaks .782 / .911, joins vs plain ends .660 / .655. Within one scroll (5-fold): 0139 .667, 1451 .898, and 1451 with one annotator only .930. Within a scroll the probe can learn the annotators' own habits, so these numbers are not evidence of a join signature.
+- **Exploratory, after the fail (not a test):** a probe trained on joins vs plain ends only reaches .553 / .595 across scrolls (baseline .427 / .499). Against 200 label permutations the weaker direction has p .055. Too weak to spend the sealed 0332 tags on, so `confirm332.py` was not run.
 
 ## Method
 1. **Input:** 9 depth slabs from the public 2.4 µm surface volumes, averaged to 76.8 µm/px.
